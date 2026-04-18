@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdminPro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; display: flex; height: 100vh; overflow: hidden; }
+ 
+  /* Sidebar */
+  .sidebar { width: 240px; background: #16213e; display: flex; flex-direction: column; padding: 0; flex-shrink: 0; }
+  .logo { padding: 24px 20px; border-bottom: 1px solid #0f3460; }
+  .logo h1 { font-size: 20px; font-weight: 700; color: #e94560; letter-spacing: 1px; }
+  .logo p { font-size: 12px; color: #888; margin-top: 2px; }
+  .nav { padding: 16px 0; flex: 1; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; font-size: 14px; color: #aaa; transition: all 0.2s; border-left: 3px solid transparent; }
+  .nav-item:hover { background: #0f3460; color: #fff; }
+  .nav-item.active { background: #0f3460; color: #e94560; border-left-color: #e94560; }
+  .nav-item svg { flex-shrink: 0; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid #0f3460; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: #e94560; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; }
+  .user-info span { font-size: 11px; color: #888; }
+ 
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #16213e; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0f3460; flex-shrink: 0; }
+  .topbar h2 { font-size: 18px; font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .search { background: #0f3460; border: 1px solid #1a4a8a; border-radius: 8px; padding: 8px 14px; color: #eee; font-size: 13px; width: 220px; outline: none; }
+  .search::placeholder { color: #666; }
+  .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.2s; }
+  .btn-primary { background: #e94560; color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: #0f3460; color: #eee; border: 1px solid #1a4a8a; }
+  .btn-secondary:hover { background: #1a4a8a; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 500; }
+  .btn-edit { background: #0f3460; color: #4fc3f7; }
+  .btn-delete { background: #2d1a1a; color: #e94560; }
+ 
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+  .page { display: none; }
+  .page.active { display: block; }
+ 
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: #16213e; border-radius: 12px; padding: 20px; border: 1px solid #0f3460; }
+  .stat-label { font-size: 12px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 28px; font-weight: 700; }
+  .stat-change { font-size: 12px; margin-top: 6px; }
+  .green { color: #4caf50; }
+  .red { color: #e94560; }
+ 
+  /* Table */
+  .table-card { background: #16213e; border-radius: 12px; border: 1px solid #0f3460; overflow: hidden; margin-bottom: 24px; }
+  .table-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0f3460; }
+  .table-header h3 { font-size: 15px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 12px 16px; text-align: left; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; background: #0f3460; }
+  tbody td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid #0f3460; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #0f3460; }
+ 
+  /* Badge */
+  .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-success { background: #1a3a1a; color: #4caf50; }
+  .badge-warning { background: #3a2a0a; color: #ffa726; }
+  .badge-danger { background: #2d1a1a; color: #e94560; }
+  .badge-info { background: #0a2a3a; color: #4fc3f7; }
+ 
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+  .form-group label { font-size: 13px; color: #aaa; }
+  .form-group input, .form-group select, .form-group textarea { background: #0f3460; border: 1px solid #1a4a8a; border-radius: 8px; padding: 10px 14px; color: #eee; font-size: 13px; outline: none; transition: border-color 0.2s; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #e94560; }
+  .form-group select option { background: #16213e; }
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; }
+ 
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #16213e; border-radius: 14px; padding: 28px; width: 480px; border: 1px solid #0f3460; }
+  .modal h3 { font-size: 17px; margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+ 
+  /* Chart bars */
+  .chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 0 4px; margin-top: 8px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; background: #e94560; border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-width: 20px; }
+  .bar-lbl { font-size: 10px; color: #888; }
+ 
+  /* Notification */
+  .notif { position: fixed; top: 20px; right: 20px; background: #4caf50; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 999; display: none; }
+ 
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #16213e; }
+  ::-webkit-scrollbar-thumb { background: #0f3460; border-radius: 3px; }
+</style>
+</head>
+<body>
+ 
+<div class="sidebar">
+  <div class="logo">
+    <h1>&#9670; AdminPro</h1>
+    <p>Boshqaruv paneli</p>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Bosh sahifa
+    </div>
+    <div class="nav-item" onclick="showPage('users', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.85"/></svg>
+      Foydalanuvchilar
+    </div>
+    <div class="nav-item" onclick="showPage('products', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Mahsulotlar
+    </div>
+    <div class="nav-item" onclick="showPage('orders', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+      Buyurtmalar
+    </div>
+    <div class="nav-item" onclick="showPage('settings', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Sozlamalar
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">A</div>
+    <div class="user-info">
+      <p>Admin</p>
+      <span>admin@panel.uz</span>
+    </div>
+  </div>
+</div>
+ 
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Bosh sahifa</h2>
+    <div class="topbar-right">
+      <input type="text" class="search" placeholder="&#128269; Qidirish..." oninput="globalSearch(this.value)">
+      <button class="btn btn-primary" onclick="openModal()">+ Yangi qo'shish</button>
+    </div>
+  </div>
+ 
+  <div class="content">
+ 
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Jami foydalanuvchilar</div>
+          <div class="stat-value" id="s-users">248</div>
+          <div class="stat-change green">&#8679; +12% bu oy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Oylik daromad</div>
+          <div class="stat-value" id="s-revenue">$18,420</div>
+          <div class="stat-change green">&#8679; +8.5% o'sish</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mahsulotlar soni</div>
+          <div class="stat-value" id="s-products">84</div>
+          <div class="stat-change green">&#8679; +3 yangi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Buyurtmalar</div>
+          <div class="stat-value" id="s-orders">137</div>
+          <div class="stat-change red">&#8681; -2% kamaydi</div>
+        </div>
+      </div>
+ 
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Haftalik sotuv grafigi</h3>
+        </div>
+        <div style="padding: 16px 20px 20px;">
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+ 
+      <div class="table-card">
+        <div class="table-header">
+          <h3>So'nggi buyurtmalar</h3>
+          <button class="btn btn-secondary" onclick="showPage('orders', document.querySelector('.nav-item:nth-child(4)'))">Barchasi</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Mijoz</th><th>Mahsulot</th><th>Summa</th><th>Holat</th></tr></thead>
+          <tbody id="recent-orders"></tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- Users -->
+    <div class="page" id="page-users">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Foydalanuvchilar (<span id="user-count">0</span>)</h3>
+          <button class="btn btn-primary" onclick="openModal('user')">+ Yangi foydalanuvchi</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Ism</th><th>Email</th><th>Rol</th><th>Holat</th><th>Amallar</th></tr></thead>
+          <tbody id="users-table"></tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- Products -->
+    <div class="page" id="page-products">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Mahsulotlar (<span id="product-count">0</span>)</h3>
+          <button class="btn btn-primary" onclick="openModal('product')">+ Yangi mahsulot</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Nomi</th><th>Kategoriya</th><th>Narx</th><th>Zaxira</th><th>Amallar</th></tr></thead>
+          <tbody id="products-table"></tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- Orders -->
+    <div class="page" id="page-orders">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Buyurtmalar (<span id="order-count">0</span>)</h3>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Mijoz</th><th>Mahsulot</th><th>Summa</th><th>Sana</th><th>Holat</th><th>Amal</th></tr></thead>
+          <tbody id="orders-table"></tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- Settings -->
+    <div class="page" id="page-settings">
+      <div class="table-card" style="padding: 28px;">
+        <h3 style="margin-bottom: 24px; font-size: 16px;">Profil sozlamalari</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Ism</label><input type="text" value="Admin" id="set-name"></div>
+          <div class="form-group"><label>Email</label><input type="email" value="admin@panel.uz" id="set-email"></div>
+          <div class="form-group"><label>Yangi parol</label><input type="password" placeholder="••••••••"></div>
+          <div class="form-group"><label>Parolni tasdiqlash</label><input type="password" placeholder="••••••••"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveSettings()">Saqlash</button>
+          <button class="btn btn-secondary">Bekor qilish</button>
+        </div>
+        <hr style="border-color: #0f3460; margin: 28px 0;">
+        <h3 style="margin-bottom: 20px; font-size: 16px;">Panel statistikasi</h3>
+        <div class="stats" style="grid-template-columns: repeat(2,1fr);">
+          <div class="stat-card"><div class="stat-label">Tizimga kirishlar</div><div class="stat-value">1,248</div></div>
+          <div class="stat-card"><div class="stat-label">Faol sessiyalar</div><div class="stat-value">3</div></div>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Yangi qo'shish</h3>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Bekor</button>
+      <button class="btn btn-primary" onclick="saveModal()">Saqlash</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="notif" id="notif"></div>
+ 
+<script>
+let users = [
+  {id:1, name:'Alisher Nazarov', email:'alisher@mail.uz', role:'Admin', status:'active'},
+  {id:2, name:'Malika Sobirov', email:'malika@mail.uz', role:'Moderator', status:'active'},
+  {id:3, name:'Jasur Rahimov', email:'jasur@mail.uz', role:'Foydalanuvchi', status:'inactive'},
+  {id:4, name:'Zulfiya Mirzaeva', email:'zulfiya@mail.uz', role:'Foydalanuvchi', status:'active'},
+];
+let products = [
+  {id:1, name:'iPhone 15 Pro', cat:'Elektronika', price:1299, stock:42},
+  {id:2, name:'Nike Air Max', cat:'Kiyim', price:189, stock:128},
+  {id:3, name:'Samsung TV 55"', cat:'Elektronika', price:799, stock:15},
+  {id:4, name:'Kitob to\'plami', cat:'Kitoblar', price:45, stock:300},
+];
+let orders = [
+  {id:1001, customer:'Alisher N.', product:'iPhone 15 Pro', amount:1299, date:'2024-04-15', status:'delivered'},
+  {id:1002, customer:'Malika S.', product:'Nike Air Max', amount:189, date:'2024-04-16', status:'pending'},
+  {id:1003, customer:'Jasur R.', product:'Samsung TV', amount:799, date:'2024-04-17', status:'processing'},
+  {id:1004, customer:'Zulfiya M.', product:'Kitob to\'plami', amount:45, date:'2024-04-17', status:'cancelled'},
+  {id:1005, customer:'Bobur T.', product:'iPhone 15 Pro', amount:1299, date:'2024-04-18', status:'delivered'},
+];
+ 
+let modalType = '';
+ 
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'Bosh sahifa', users:'Foydalanuvchilar', products:'Mahsulotlar', orders:'Buyurtmalar', settings:'Sozlamalar'};
+  document.getElementById('page-title').textContent = titles[id] || id;
+  renderAll();
+}
+ 
+function statusBadge(s) {
+  const map = {active:'badge-success', inactive:'badge-warning', delivered:'badge-success', pending:'badge-warning', processing:'badge-info', cancelled:'badge-danger'};
+  const lbl = {active:'Faol', inactive:'Nofaol', delivered:'Yetkazildi', pending:'Kutilmoqda', processing:'Jarayonda', cancelled:'Bekor'};
+  return `<span class="badge ${map[s]||'badge-info'}">${lbl[s]||s}</span>`;
+}
+ 
+function renderUsers() {
+  const tb = document.getElementById('users-table');
+  document.getElementById('user-count').textContent = users.length;
+  tb.innerHTML = users.map((u,i) => `<tr>
+    <td>${i+1}</td><td>${u.name}</td><td>${u.email}</td>
+    <td>${u.role}</td><td>${statusBadge(u.status)}</td>
+    <td style="display:flex;gap:6px;">
+      <button class="btn-sm btn-edit" onclick="editUser(${u.id})">Tahrir</button>
+      <button class="btn-sm btn-delete" onclick="deleteUser(${u.id})">O'chirish</button>
+    </td>
+  </tr>`).join('');
+}
+ 
+function renderProducts() {
+  const tb = document.getElementById('products-table');
+  document.getElementById('product-count').textContent = products.length;
+  tb.innerHTML = products.map((p,i) => `<tr>
+    <td>${i+1}</td><td>${p.name}</td><td>${p.cat}</td>
+    <td>$${p.price}</td><td>${p.stock} dona</td>
+    <td style="display:flex;gap:6px;">
+      <button class="btn-sm btn-edit" onclick="editProduct(${p.id})">Tahrir</button>
+      <button class="btn-sm btn-delete" onclick="deleteProduct(${p.id})">O'chirish</button>
+    </td>
+  </tr>`).join('');
+}
+ 
+function renderOrders() {
+  const tb = document.getElementById('orders-table');
+  document.getElementById('order-count').textContent = orders.length;
+  tb.innerHTML = orders.map(o => `<tr>
+    <td>#${o.id}</td><td>${o.customer}</td><td>${o.product}</td>
+    <td>$${o.amount}</td><td>${o.date}</td><td>${statusBadge(o.status)}</td>
+    <td><select onchange="changeOrderStatus(${o.id},this.value)" style="background:#0f3460;border:1px solid #1a4a8a;color:#eee;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;">
+      <option value="delivered" ${o.status=='delivered'?'selected':''}>Yetkazildi</option>
+      <option value="pending" ${o.status=='pending'?'selected':''}>Kutilmoqda</option>
+      <option value="processing" ${o.status=='processing'?'selected':''}>Jarayonda</option>
+      <option value="cancelled" ${o.status=='cancelled'?'selected':''}>Bekor</option>
+    </select></td>
+  </tr>`).join('');
+}
+ 
+function renderRecent() {
+  const tb = document.getElementById('recent-orders');
+  tb.innerHTML = orders.slice(0,5).map(o => `<tr>
+    <td>#${o.id}</td><td>${o.customer}</td><td>${o.product}</td>
+    <td>$${o.amount}</td><td>${statusBadge(o.status)}</td>
+  </tr>`).join('');
+}
+ 
+function renderChart() {
+  const days = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+  const vals = [42,67,55,88,73,95,60];
+  const max = Math.max(...vals);
+  document.getElementById('chart').innerHTML = days.map((d,i) => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round(vals[i]/max*100)}%;background:${i===5?'#4fc3f7':'#e94560'};"></div>
+      <span class="bar-lbl">${d}</span>
+    </div>`).join('');
+}
+ 
+function renderAll() {
+  renderUsers(); renderProducts(); renderOrders(); renderRecent(); renderChart();
+  document.getElementById('s-users').textContent = users.length;
+  document.getElementById('s-products').textContent = products.length;
+  document.getElementById('s-orders').textContent = orders.length;
+}
+ 
+function openModal(type) {
+  modalType = type || 'user';
+  const title = type === 'product' ? 'Yangi mahsulot' : 'Yangi foydalanuvchi';
+  document.getElementById('modal-title').textContent = title;
+  if(type === 'product') {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="form-group"><label>Mahsulot nomi</label><input type="text" id="m-name" placeholder="iPhone 15..."></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Kategoriya</label>
+          <select id="m-cat"><option>Elektronika</option><option>Kiyim</option><option>Kitoblar</option><option>Boshqa</option></select></div>
+        <div class="form-group"><label>Narx ($)</label><input type="number" id="m-price" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label>Zaxira (dona)</label><input type="number" id="m-stock" placeholder="0"></div>`;
+  } else {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="form-group"><label>To'liq ism</label><input type="text" id="m-name" placeholder="Ism Familiya"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="m-email" placeholder="email@mail.uz"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Rol</label>
+          <select id="m-role"><option>Foydalanuvchi</option><option>Moderator</option><option>Admin</option></select></div>
+        <div class="form-group"><label>Holat</label>
+          <select id="m-status"><option value="active">Faol</option><option value="inactive">Nofaol</option></select></div>
+      </div>`;
+  }
+  document.getElementById('modal').classList.add('open');
+}
+ 
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+ 
+function saveModal() {
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) { showNotif('Iltimos, nomni kiriting!', '#e94560'); return; }
+  if(modalType === 'product') {
+    products.push({id: Date.now(), name, cat: document.getElementById('m-cat').value,
+      price: +document.getElementById('m-price').value||0, stock: +document.getElementById('m-stock').value||0});
+    showNotif('Mahsulot qo\'shildi!');
+  } else {
+    users.push({id: Date.now(), name, email: document.getElementById('m-email').value,
+      role: document.getElementById('m-role').value, status: document.getElementById('m-status').value});
+    showNotif('Foydalanuvchi qo\'shildi!');
+  }
+  closeModal(); renderAll();
+}
+ 
+function deleteUser(id) {
+  if(confirm('Haqiqatan o\'chirilsinmi?')) {
+    users = users.filter(u => u.id !== id);
+    renderAll(); showNotif('Foydalanuvchi o\'chirildi!', '#e94560');
+  }
+}
+function deleteProduct(id) {
+  if(confirm('Haqiqatan o\'chirilsinmi?')) {
+    products = products.filter(p => p.id !== id);
+    renderAll(); showNotif('Mahsulot o\'chirildi!', '#e94560');
+  }
+}
+function editUser(id) {
+  const u = users.find(x=>x.id===id);
+  if(!u) return;
+  const newName = prompt('Ismni o\'zgartiring:', u.name);
+  if(newName && newName.trim()) { u.name = newName.trim(); renderAll(); showNotif('Yangilandi!'); }
+}
+function editProduct(id) {
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  const newName = prompt('Nomni o\'zgartiring:', p.name);
+  if(newName && newName.trim()) { p.name = newName.trim(); renderAll(); showNotif('Yangilandi!'); }
+}
+function changeOrderStatus(id, val) {
+  const o = orders.find(x=>x.id===id);
+  if(o) { o.status = val; renderAll(); showNotif('Holat yangilandi!'); }
+}
+function saveSettings() {
+  const name = document.getElementById('set-name').value;
+  document.querySelector('.user-info p').textContent = name;
+  showNotif('Sozlamalar saqlandi!');
+}
+function globalSearch(q) {
+  if(!q) return;
+  const ql = q.toLowerCase();
+  const found = users.filter(u=>u.name.toLowerCase().includes(ql)||u.email.toLowerCase().includes(ql));
+  if(found.length) {
+    showPage('users', document.querySelector('.nav-item:nth-child(2)'));
+    document.getElementById('users-table').innerHTML = found.map((u,i)=>`<tr>
+      <td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${statusBadge(u.status)}</td><td></td></tr>`).join('');
+  }
+}
+function showNotif(msg, color) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.style.background = color || '#4caf50';
+  n.style.display = 'block';
+  setTimeout(()=>n.style.display='none', 2500);
+}
+ 
+renderAll();
+</script>
+</body>
+</html>
